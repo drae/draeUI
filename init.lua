@@ -539,6 +539,31 @@ do
 		end
 	end
 
+	-- /draeui on its own, or with anything it doesn't recognise. In display order;
+	-- a new command below needs a line here and a HELP_ string in the locale file
+	local COMMANDS = {
+		{ "/draeui grid [4-256]", "HELP_GRID" },
+		{ "/draeui hide", "HELP_HIDE" },
+		{ "/draeui meter", "HELP_METER" },
+		{ "/draeui meter toggle", "HELP_METER_TOGGLE" },
+		{ "/draeui meter test", "HELP_METER_TEST" },
+		{ "/draeui minimap", "HELP_MINIMAP" },
+		{ "/draeui buttons", "HELP_BUTTONS" },
+		{ "/rl", "HELP_RL" },
+		{ "/rar", "HELP_RAR" },
+	}
+
+	local PrintHelp = function()
+		-- Read here, not at file scope: init.lua loads before the locale file
+		local L = DraeUI.L
+
+		DraeUI.Print(L["HELP_TITLE"])
+
+		for _, command in ipairs(COMMANDS) do
+			print(("  |cffffd100%s|r - %s"):format(command[1], L[command[2]]))
+		end
+	end
+
 	-- Setup the commands
 	SLASH_DRAEUI_RELOADUI1 = "/rl"
 	SlashCmdList["DRAEUI_RELOADUI"] = UIReload
@@ -549,7 +574,7 @@ do
 	SLASH_DRAEUI1 = "/draeui"
 	SlashCmdList["DRAEUI"] = function(msg)
 		if msg then
-			msg = string.lower(msg)
+			msg = string.lower(msg):trim()
 
 			if msg == "hide" then
 				DraeHideUI()
@@ -608,6 +633,8 @@ do
 				else
 					meter:Report()
 				end
+			else
+				PrintHelp()
 			end
 		end
 	end

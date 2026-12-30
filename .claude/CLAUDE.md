@@ -544,6 +544,8 @@ FrameName.Show = FrameName.Hide  -- Prevent re-showing
 
 - `/rl` - Reload UI
 - `/rar` - Ready check
+- `/draeui` - List the commands; also the fallback for an unrecognised one. The list is
+  `COMMANDS` in `init.lua`, so a new command needs a line there
 - `/draeui grid [size]` - Toggle alignment grid (4-256 pixels, default 128)
 - `/draeui hide` - Toggle UI visibility and friendly nameplates (for screenshots)
 - `/draeui meter` - Dump the damage meter's state: whether the API is available and why not,

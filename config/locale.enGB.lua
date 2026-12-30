@@ -14,6 +14,20 @@ local L = setmetatable({}, {
 DraeUI.L = L
 
 --[[
+	The /draeui command list
+--]]
+L["HELP_TITLE"] = "Commands"
+L["HELP_GRID"] = "Show or hide the alignment grid"
+L["HELP_HIDE"] = "Show or hide the whole UI, for screenshots (not in combat)"
+L["HELP_METER"] = "Print the damage meter's state, for when a window is empty"
+L["HELP_METER_TOGGLE"] = "Show or hide the damage meter windows"
+L["HELP_METER_TEST"] = "Start or stop fake damage meter data"
+L["HELP_MINIMAP"] = "Print what is being drawn around the minimap"
+L["HELP_BUTTONS"] = "Print which addon buttons on the minimap were found or skipped"
+L["HELP_RL"] = "Reload the UI"
+L["HELP_RAR"] = "Start a ready check"
+
+--[[
 	Unit frames
 --]]
 
