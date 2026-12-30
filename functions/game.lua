@@ -88,11 +88,19 @@ DraeUI.IsProtectedInstance = function()
 	return instanceType == "party" and difficultyID == 8
 end
 
+-- A delve is always a scenario instance. The check matters on Forever, where
+-- IsDelveInProgress reports true in the open world.
 DraeUI.IsDelveActive = function()
-	if C_PartyInfo and C_PartyInfo.IsDelveInProgress then
-		local ok, inDelve = pcall(C_PartyInfo.IsDelveInProgress)
+	local ok, _, instanceType = pcall(GetInstanceInfo)
 
-		if ok and inDelve then
+	if not ok or instanceType ~= "scenario" then
+		return false
+	end
+
+	if C_PartyInfo and C_PartyInfo.IsDelveInProgress then
+		local called, inDelve = pcall(C_PartyInfo.IsDelveInProgress)
+
+		if called and inDelve then
 			return true
 		end
 	end

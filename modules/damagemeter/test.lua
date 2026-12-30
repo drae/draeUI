@@ -270,6 +270,8 @@ Test.Toggle = function(self)
 		self.ticker = C_Timer.NewTicker(Meter.cfg.refreshRate or 1, function()
 			Meter:Refresh()
 		end)
+
+		Meter:ShowWindows()
 	else
 		Clear()
 

@@ -185,6 +185,17 @@ DraeUI.config = {
 
 		strata = "LOW",
 
+		-- Hidden until combat starts in a group (or an instance, if `instance`),
+		-- then held `linger` seconds after it ends and faded over `fadeTime` to
+		-- `alpha`. Remove the table to keep the windows always shown
+		visibility = {
+			group = true,
+			instance = false,
+			linger = 30,
+			fadeTime = 1.5,
+			alpha = 0.25,
+		},
+
 		--[[
 			Windows, in the order they stack. `readout` is a key of
 			Enum.DamageMeterType: DamageDone, Dps, HealingDone, Hps, Absorbs,
@@ -235,7 +246,7 @@ DraeUI.config = {
 				readout = true,
 				segment = true,
 				reset = true,
-				close = false,
+				close = true,
 			},
 		},
 
@@ -347,8 +358,8 @@ DraeUI.config = {
 			elements = { pos = "OUTLEFTTOP", grow = "DOWN", x = 3, y = 0 },
 			buttons = { pos = "OUTLEFTBOTTOM", grow = "UP", x = 3, y = 0 },
 
-			-- Off: right-clicking the map opens Blizzard's tracking menu anyway
-			tracking = false,
+			-- Opens Blizzard's tracking menu; with this off there is no other way to reach it
+			tracking = true,
 			calendar = true,
 			lockouts = true, -- saved instances in the calendar button's tooltip
 			mail = true,
@@ -378,6 +389,10 @@ DraeUI.config = {
 		-- Blizzard re-anchors the landing button after loading screens without
 		-- calling Show, so it needs re-asserting; see modules/minimap/buttons.lua
 		landingPage = { pos = "OVERBOTTOMLEFT", x = 0, y = 0, scale = 0.75 },
+
+		-- Forever's day/night dial, which Blizzard places for the round map. Nudged
+		-- inside the corner, clear of the border and the difficulty plate above it
+		dayCycle = { pos = "OVERTOPRIGHT", x = -20, y = -20, scale = 0.75 },
 	},
 
 	--[[

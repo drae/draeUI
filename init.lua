@@ -601,6 +601,10 @@ do
 					if meter.Test then
 						meter.Test:Toggle()
 					end
+				elseif smatch(msg, "^meter%s+toggle") then
+					if meter.ToggleWindows then
+						meter:ToggleWindows()
+					end
 				else
 					meter:Report()
 				end

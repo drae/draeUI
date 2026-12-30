@@ -17,6 +17,7 @@ local _G = _G
 local C_Timer = C_Timer
 local ipairs, tinsert, tostring = ipairs, table.insert, tostring
 local SetCVar, GetCVar, InCombatLockdown = SetCVar, GetCVar, InCombatLockdown
+local IsInGroup, IsInInstance = IsInGroup, IsInInstance
 
 -- Not config: GUIDs and class names stay secret for a moment after
 -- PLAYER_REGEN_ENABLED, and a repaint inside that leaves every row grey
@@ -105,6 +106,121 @@ do
 	end
 end
 
+--[[
+	Visibility. Every window shows at full alpha when a qualifying fight starts,
+	lingers after it ends, then fades to `visibility.alpha` rather than out. The
+	close button and `/draeui meter toggle` hide them until the next such fight.
+	Without a `visibility` table the windows are simply always shown.
+--]]
+do
+	local fadeTimer
+	local shown = false
+
+	local CancelFade = function()
+		if fadeTimer then
+			fadeTimer:Cancel()
+			fadeTimer = nil
+		end
+	end
+
+	-- An Alpha animation rather than UIFrameFadeOut, whose shared table is
+	-- Blizzard's and would carry our taint into their fades
+	local Fade = function(frame, to, duration)
+		local group = frame.draeFade
+
+		if not group then
+			group = frame:CreateAnimationGroup()
+			group:SetToFinalAlpha(true)
+			group.alpha = group:CreateAnimation("Alpha")
+			group:SetScript("OnFinished", function(anim)
+				frame:SetAlpha(anim.target)
+			end)
+
+			frame.draeFade = group
+		end
+
+		group:Stop()
+
+		if not duration or duration <= 0 then
+			frame:SetAlpha(to)
+
+			return
+		end
+
+		group.target = to
+		group.alpha:SetFromAlpha(frame:GetAlpha())
+		group.alpha:SetToAlpha(to)
+		group.alpha:SetDuration(duration)
+		group:Play()
+	end
+
+	-- Whether a fight starting now should bring the windows up
+	Meter.Qualifies = function(self)
+		local vis = self.cfg.visibility
+
+		if not vis then
+			return true
+		end
+
+		return (vis.group and IsInGroup()) or (vis.instance and IsInInstance()) or false
+	end
+
+	Meter.ShowWindows = function()
+		CancelFade()
+		shown = true
+
+		for _, window in ipairs(windows) do
+			window.frame:Show()
+			Fade(window.frame, 1)
+		end
+	end
+
+	Meter.HideWindows = function(self)
+		if not self.cfg.visibility then
+			return
+		end
+
+		CancelFade()
+		shown = false
+
+		for _, window in ipairs(windows) do
+			Fade(window.frame, 1)
+			window.frame:Hide()
+		end
+	end
+
+	-- After a fight: hold for `linger` seconds, then fade. Nothing to do if hidden
+	Meter.ScheduleFade = function(self)
+		local vis = self.cfg.visibility
+
+		if not vis or not shown then
+			return
+		end
+
+		CancelFade()
+
+		fadeTimer = C_Timer.NewTimer(vis.linger or 0, function()
+			fadeTimer = nil
+
+			for _, window in ipairs(windows) do
+				Fade(window.frame, vis.alpha or 0.25, vis.fadeTime)
+			end
+		end)
+	end
+
+	-- Shown at full alpha hides; hidden or faded comes back up with no fade
+	-- pending, so it stays until closed or the next fight ends
+	Meter.ToggleWindows = function(self)
+		local first = windows[1]
+
+		if shown and first and first.frame:GetAlpha() >= 1 then
+			self:HideWindows()
+		else
+			self:ShowWindows()
+		end
+	end
+end
+
 -- Out of combat only; in combat the ticker owns the cadence
 Meter.SessionUpdated = function(self)
 	if not self:InCombat() then
@@ -118,10 +234,15 @@ end
 
 Meter.RegenDisabled = function(self)
 	self:StartCombat()
+
+	if self:Qualifies() then
+		self:ShowWindows()
+	end
 end
 
 Meter.RegenEnabled = function(self)
 	self:StopCombat()
+	self:ScheduleFade()
 end
 
 -- /draeui meter. Says which layer is at fault when a window is empty: the
@@ -200,7 +321,11 @@ Meter.OnEnable = function(self)
 	-- A reload mid-pull still wants a ticker; nothing else starts one until the
 	-- next time combat is entered
 	if InCombatLockdown() then
-		self:StartCombat()
+		self:RegenDisabled()
+	end
+
+	if not (InCombatLockdown() and self:Qualifies()) then
+		self:HideWindows()
 	end
 
 	self:Refresh()

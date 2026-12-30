@@ -433,12 +433,15 @@ end
 local ToggleTracking = function(self)
 	local blizzard = _G["MinimapCluster"] and _G["MinimapCluster"].Tracking
 
-	if not blizzard or not blizzard.OpenMenu then
+	-- Tracking is a container; the dropdown that owns the menu is its .Button
+	local dropdown = blizzard and (blizzard.Button or blizzard)
+
+	if not dropdown or not dropdown.OpenMenu then
 		return
 	end
 
-	if blizzard.menu and blizzard.menu:IsShown() then
-		blizzard.menu:Hide()
+	if dropdown.IsMenuOpen and dropdown:IsMenuOpen() then
+		dropdown:CloseMenu()
 
 		return
 	end
@@ -446,7 +449,7 @@ local ToggleTracking = function(self)
 	blizzard:ClearAllPoints()
 	blizzard:SetPoint("CENTER", self, "CENTER", 0, 0)
 
-	blizzard:OpenMenu()
+	dropdown:OpenMenu()
 end
 
 --[[
@@ -679,6 +682,41 @@ end
 
 local reassertCorners = {}
 
+-- Forever's day/night dial (Blizzard_Minimap/Camelot/Diel.lua) is an unnamed child of
+-- MinimapContainer, found by its ring. Its background swaps day/night atlases, so it
+-- can't be the match. Nil on retail, which has no dial.
+local DAY_CYCLE_RING = "UI-HUD-Minimap-Frame-Cycle"
+
+local HasAtlas = function(frame, atlas)
+	for _, region in ipairs({ frame:GetRegions() }) do
+		if region.GetAtlas and region:GetAtlas() == atlas then
+			return true
+		end
+	end
+
+	return false
+end
+
+local FindDayCycle = function()
+	local container = _G["MinimapCluster"] and _G["MinimapCluster"].MinimapContainer
+
+	if not container then
+		return nil
+	end
+
+	for _, child in ipairs({ container:GetChildren() }) do
+		if HasAtlas(child, DAY_CYCLE_RING) then
+			return child
+		end
+
+		for _, inner in ipairs({ child:GetChildren() }) do
+			if HasAtlas(inner, DAY_CYCLE_RING) then
+				return child
+			end
+		end
+	end
+end
+
 Buttons.Reassert = function()
 	for _, fn in ipairs(reassertCorners) do
 		fn()
@@ -767,6 +805,12 @@ Buttons.OnEnable = function(self)
 
 	if landing then
 		tinsert(reassertCorners, landing)
+	end
+
+	local dayCycle = Corner(FindDayCycle(), Minimap.cfg.dayCycle)
+
+	if dayCycle then
+		tinsert(reassertCorners, dayCycle)
 	end
 
 	self:RegisterEvents()

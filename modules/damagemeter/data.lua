@@ -282,6 +282,12 @@ Data.Abbreviate = function(_, value)
 		return ""
 	end
 
+	-- Below 1000 AbbreviateNumbers returns the raw number, so a fractional rate
+	-- shows every decimal. A secret can't be rounded and passes through as-is
+	if CanAccessValue(value) and type(value) == "number" then
+		value = mfloor(value + 0.5)
+	end
+
 	local ok, text = pcall(AbbreviateNumbers, value)
 
 	if not ok then

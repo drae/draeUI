@@ -133,6 +133,7 @@ L["DAMAGEMETER_APPLY_ALL"] = "Hold Shift to change every window"
 
 -- The reset button, and the confirmation in its tooltip
 L["DAMAGEMETER_RESET"] = "Reset all segments"
+L["DAMAGEMETER_CLOSE"] = "Until the next group fight, or /draeui meter toggle"
 
 -- Shown in place of a breakdown for anyone but yourself while auras are secret
 L["DAMAGEMETER_SECRET"] = "Details are hidden while in combat"

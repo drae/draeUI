@@ -50,16 +50,16 @@ DUR.UpdateDurability = function()
 	local minDurability = 100
 
 	for slot, invId in pairs(SLOTS) do
-		local curDurability, maxDurablity = GetInventoryItemDurability(invId)
+		local curDurability, maxDurability = GetInventoryItemDurability(invId)
 
-		if curDurability then
-			local pctDurability = curDurability / maxDurablity * 100
+		-- Cleared rather than left stale, so an unequipped slot drops out of the tooltip
+		slotDurability[slot] = nil
+
+		if curDurability and maxDurability and maxDurability > 0 then
+			local pctDurability = curDurability / maxDurability * 100
 
 			slotDurability[slot] = pctDurability
-
-			if maxDurablity and maxDurablity ~= 0 then
-				minDurability = mmin(pctDurability, minDurability)
-			end
+			minDurability = mmin(pctDurability, minDurability)
 		end
 	end
 
@@ -102,4 +102,9 @@ DUR.OnInitialize = function(self)
 
 	self:RegisterEvent("MERCHANT_SHOW", "UpdateDurability")
 	self:RegisterEvent("UPDATE_INVENTORY_DURABILITY", "UpdateDurability")
+	self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", "UpdateDurability")
+
+	-- Neither event above fires at login, so without this the readout is blank
+	-- until the first vendor visit or durability loss
+	self:RegisterEvent("PLAYER_ENTERING_WORLD", "UpdateDurability")
 end

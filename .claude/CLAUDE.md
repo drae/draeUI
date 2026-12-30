@@ -4,7 +4,18 @@
 
 draeUI is a World of Warcraft addon that provides a custom UI focused on unit frames, designed for healers. Built using the oUF (oUnitFrames) framework with components adapted from ElvUI and other addons.
 
-**Target WoW Version**: Interface 120000-120001 (current expansion)
+**Target WoW Version**: Interface 120100, 120105, 120107 (retail) and 16001 (WoW Forever). One
+codebase on `main` serves both clients - there is no per-flavor branch.
+
+### Retail and Forever
+
+Forever runs on the same 12.x client engine as retail, so nearly everything works unchanged.
+Where they differ, **detect the feature, not the flavor**: guard on the global or API actually
+missing (`if button.RefreshButton and _G["ExpansionLandingPage"]` in `minimap/buttons.lua`
+is the model). Only if a difference can't be detected that way, add a single
+`DraeUI.IsForever` to `functions/game.lua` as `WOW_PROJECT_ID == (WOW_PROJECT_CAMELOT or 18)` -
+the constant is expected to be renamed. Don't add Classic interface numbers to the .toc; the
+addon depends on 12.x-only APIs.
 
 ## Architecture
 
@@ -541,6 +552,8 @@ FrameName.Show = FrameName.Hide  -- Prevent re-showing
 - `/draeui meter test` - Toggle fake animated sessions, for judging the windows without a
   group. Every readout is populated and the amounts follow a sine, so bars overtake each
   other and the row pool is exercised
+- `/draeui meter toggle` - Show or hide the meter windows. They otherwise appear when combat
+  starts in a group and fade to `config.damagemeter.visibility.alpha` after it ends
 
 ## Development Environment
 

@@ -232,9 +232,8 @@ Menu.OnButton = function(self, window, key, button)
 		Meter.Data:Reset()
 		Meter:Refresh()
 	elseif key == "close" then
-		-- Until the next reload: nothing saves state, so there is nothing to
-		-- record that a window was closed and nothing to reopen it
-		window.frame:Hide()
+		-- Every window, until the next group fight or /draeui meter toggle
+		Meter:HideWindows()
 	end
 end
 
@@ -249,6 +248,7 @@ Menu.FillButtonTip = function(_, tooltip, key)
 		tooltip:AddLine(L["DAMAGEMETER_RESET"])
 	elseif key == "close" then
 		tooltip:AddLine(_G["HIDE"])
+		tooltip:AddLine(L["DAMAGEMETER_CLOSE"], 0.6, 0.6, 0.6)
 	end
 end
 
